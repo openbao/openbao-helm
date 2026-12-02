@@ -1,0 +1,17 @@
+server:
+  image:
+    registry: ghcr.io
+    repository: openbao/openbao-distroless
+  uid: 65532
+  gid: 65532
+  command:
+    - /usr/bin/bao
+  args:
+    - server
+    - -config=/openbao/config/extraconfig-from-values.hcl
+  lifecycle:
+    preStop:
+      sleep:
+        seconds: 5
+  test:
+    image: 'quay.io/openbao/openbao:{{ .Values.server.image.tag | default (trimPrefix "v" .Chart.AppVersion) }}'

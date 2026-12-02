@@ -648,6 +648,14 @@
                         "string"
                     ]
                 },
+                "command": {
+                    "type": ["array", "null"],
+                    "items": { "type": "string" }
+                },
+                "args": {
+                    "type": ["array", "null"],
+                    "items": { "type": "string" }
+                },
                 "extraArgs": {
                     "type": "string"
                 },
@@ -862,6 +870,17 @@
                         "object",
                         "string"
                     ]
+                },
+                "lifecycle": {
+                    "type": ["object", "null"]
+                },
+                "test": {
+                    "type": "object",
+                    "properties": {
+                        "image": {
+                            "type": "string"
+                        }
+                    }
                 },
                 "postStart": {
                     "type": "array"

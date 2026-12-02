@@ -1374,3 +1374,11 @@ affinity for the snapshotAgent cronjob pod
           {{- end }}
   {{- end }}
 {{- end -}}
+
+{{- define "openbao.templatedStringList" -}}
+  {{- $rendered := list -}}
+  {{- range .values -}}
+    {{- $rendered = append $rendered (tpl . $.context) -}}
+  {{- end -}}
+  {{- toJson $rendered -}}
+{{- end -}}

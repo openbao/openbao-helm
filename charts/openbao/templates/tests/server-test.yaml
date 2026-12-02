@@ -18,7 +18,11 @@ spec:
   {{- template "serverTest.statefulSet.securityContext.pod" .}}
   containers:
     - name: {{ .Release.Name }}-server-test
+      {{- if .Values.server.test.image }}
+      image: {{ tpl .Values.server.test.image . | quote }}
+      {{- else }}
       image: {{ .Values.server.image.registry | default "docker.io" }}/{{ .Values.server.image.repository }}:{{ .Values.server.image.tag | default (trimPrefix "v" .Chart.AppVersion) }}
+      {{- end }}
       {{- template "serverTest.statefulSet.securityContext.container" .}}
       imagePullPolicy: {{ .Values.server.image.pullPolicy }}
       env:

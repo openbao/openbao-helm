@@ -157,6 +157,7 @@ Kubernetes: `>= 1.30.0-0`
 | injector.webhookAnnotations | object | `{}` |  |
 | server.affinity | string | `"podAntiAffinity:\n  requiredDuringSchedulingIgnoredDuringExecution:\n    - labelSelector:\n        matchLabels:\n          app.kubernetes.io/name: {{ template \"openbao.name\" . }}\n          app.kubernetes.io/instance: \"{{ .Release.Name }}\"\n          component: server\n      topologyKey: kubernetes.io/hostname\n"` |  |
 | server.annotations | object | `{}` |  |
+| server.args | string | `nil` |  |
 | server.auditStorage.accessMode | string | `"ReadWriteOnce"` |  |
 | server.auditStorage.annotations | object | `{}` |  |
 | server.auditStorage.enabled | bool | `false` |  |
@@ -165,6 +166,7 @@ Kubernetes: `>= 1.30.0-0`
 | server.auditStorage.size | string | `"10Gi"` |  |
 | server.auditStorage.storageClass | string | `nil` |  |
 | server.authDelegator.enabled | bool | `true` |  |
+| server.command | string | `nil` |  |
 | server.configAnnotation | bool | `false` |  |
 | server.dataStorage.accessMode | string | `"ReadWriteOnce"` |  |
 | server.dataStorage.annotations | object | `{}` |  |
@@ -235,6 +237,7 @@ Kubernetes: `>= 1.30.0-0`
 | server.ingress.labels | object | `{}` |  |
 | server.ingress.pathType | string | `"Prefix"` |  |
 | server.ingress.tls | list | `[]` |  |
+| server.lifecycle | string | `nil` |  |
 | server.livenessProbe.enabled | bool | `false` |  |
 | server.livenessProbe.execCommand | list | `[]` |  |
 | server.livenessProbe.failureThreshold | int | `2` |  |
@@ -308,6 +311,7 @@ Kubernetes: `>= 1.30.0-0`
 | server.statefulSet.securityContext.container | object | `{}` |  |
 | server.statefulSet.securityContext.pod | object | `{}` |  |
 | server.terminationGracePeriodSeconds | int | `10` |  |
+| server.test.image | string | `""` |  |
 | server.tolerations | list | `[]` |  |
 | server.topologySpreadConstraints | list | `[]` |  |
 | server.updateStrategyType | string | `"OnDelete"` |  |

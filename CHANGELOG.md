@@ -1,5 +1,7 @@
 ## Unreleased
 
+- feat: Add an opt-in distroless server profile and container overrides.
+
 - fix: Run OpenBao as PID 1, use a shell-free readiness probe, and expand pod names in API addresses.
 
 ## 0.30.8
