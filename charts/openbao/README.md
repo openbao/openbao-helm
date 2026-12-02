@@ -356,7 +356,7 @@ Kubernetes: `>= 1.30.0-0`
 | snapshotAgent.extraVolumeMounts | list | `[]` | List of additional volumeMounts for the snapshot cronjob container. |
 | snapshotAgent.extraVolumes | list | `[]` | List of extraVolumes made available to the snapshot cronjob container. |
 | snapshotAgent.image.repository | string | `"ghcr.io/openbao/openbao-snapshot-agent"` |  |
-| snapshotAgent.image.tag | string | `"0.4.5"` |  |
+| snapshotAgent.image.tag | string | `"0.5.0"` |  |
 | snapshotAgent.job.annotations | object | `{}` |  |
 | snapshotAgent.job.extraLabels | object | `{}` |  |
 | snapshotAgent.nodeSelector | object | `{}` |  |
