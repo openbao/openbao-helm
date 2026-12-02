@@ -101,6 +101,10 @@ spec:
                   fieldPath: metadata.namespace
             - name: BAO_ADDR
               value: "{{ include "openbao.scheme" . }}://127.0.0.1:8200"
+            - name: HOSTNAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
             - name: BAO_API_ADDR
               {{- if .Values.server.ha.apiAddr }}
               value: {{ .Values.server.ha.apiAddr }}
@@ -111,10 +115,6 @@ spec:
               value: "true"
             - name: SKIP_SETCAP
               value: "true"
-            - name: HOSTNAME
-              valueFrom:
-                fieldRef:
-                  fieldPath: metadata.name
             - name: BAO_CLUSTER_ADDR
               {{- if .Values.server.ha.clusterAddr }}
               value: {{ .Values.server.ha.clusterAddr | quote }}
@@ -168,7 +168,7 @@ spec:
             #   1 - error
             #   2 - sealed
             exec:
-              command: ["/bin/sh", "-ec", "bao status -tls-skip-verify"]
+              command: ["bao", "status", "-tls-skip-verify"]
             {{- end }}
             failureThreshold: {{ .Values.server.readinessProbe.failureThreshold }}
             initialDelaySeconds: {{ .Values.server.readinessProbe.initialDelaySeconds }}
@@ -197,10 +197,8 @@ spec:
             timeoutSeconds: {{ .Values.server.livenessProbe.timeoutSeconds }}
           {{- end }}
           lifecycle:
-            # openbao container doesn't receive SIGTERM from Kubernetes
-            # and after the grace period ends, Kube sends SIGKILL.  This
-            # causes issues with graceful shutdowns such as deregistering itself
-            # from Consul (zombie services).
+            # The legacy hook signals OpenBao before it returns. Kubernetes
+            # can also send SIGTERM when the hook completes if OpenBao is still running.
             preStop:
               exec:
                 command: [
