@@ -301,3 +301,14 @@ load _helpers
 
   [ "$(yq -r '.image' <<< "$container")" = 'example.com/example/test:custom' ]
 }
+
+@test "server/server-test-Pod: distroless test image uses the server registry" {
+  cd "$(chart_dir)"
+  local image
+  image=$(helm template --show-only templates/tests/server-test.yaml \
+      -f values.distroless.yaml --set-string 'server.image.registry=mirror.example.com' \
+      --set-string 'server.image.tag=custom' . |
+      yq -r '.spec.containers[0].image')
+
+  [ "$image" = 'mirror.example.com/openbao/openbao:custom' ]
+}

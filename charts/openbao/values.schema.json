@@ -648,6 +648,9 @@
                         "string"
                     ]
                 },
+                "distroless": {
+                    "type": "boolean"
+                },
                 "command": {
                     "type": ["array", "null"],
                     "items": { "type": "string" }

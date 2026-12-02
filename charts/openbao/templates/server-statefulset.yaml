@@ -7,6 +7,14 @@ SPDX-License-Identifier: MPL-2.0
 {{- if ne .mode "external" }}
 {{- if ne .mode "" }}
 {{- if .serverEnabled -}}
+{{- if .Values.server.distroless -}}
+  {{- if not (kindIs "slice" .Values.server.command) -}}
+    {{- fail "server.distroless requires server.command to be a list; use values.distroless.yaml or set server.command explicitly" -}}
+  {{- end -}}
+  {{- if not (kindIs "map" .Values.server.lifecycle) -}}
+    {{- fail "server.distroless requires server.lifecycle to be an object; use values.distroless.yaml or set server.lifecycle explicitly" -}}
+  {{- end -}}
+{{- end -}}
 # StatefulSet to run the actual openbao server cluster.
 apiVersion: apps/v1
 kind: StatefulSet
@@ -86,6 +94,8 @@ spec:
           {{- end }}
           {{- if kindIs "slice" .Values.server.args }}
           args: {{ include "openbao.templatedStringList" (dict "values" .Values.server.args "context" .) }}
+          {{- else if .Values.server.distroless }}
+          args: {{ include "openbao.distrolessArgs" . }}
           {{- else }}
           args: {{ template "openbao.args" . }}
           {{- end }}

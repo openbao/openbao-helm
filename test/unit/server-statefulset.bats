@@ -2057,3 +2057,70 @@ load _helpers
   [ "$(yq -r '.lifecycle.preStop | has("exec")' <<< "$container")" = 'false' ]
   [ "$(yq -r '.lifecycle | has("postStart")' <<< "$container")" = 'false' ]
 }
+
+@test "server/StatefulSet: distroless profile selects dev args in dev mode" {
+  cd "$(chart_dir)"
+  local args
+  args=$(helm template --show-only templates/server-statefulset.yaml \
+      -f values.distroless.yaml --set 'server.dev.enabled=true' . |
+      yq -r '.spec.template.spec.containers[0].args | join(" ")')
+
+  [ "$args" = 'server -dev' ]
+}
+
+@test "server/StatefulSet: distroless profile rejects unsubstituted Consul address" {
+  cd "$(chart_dir)"
+  run helm template -f values.distroless.yaml --set 'server.ha.enabled=true' .
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'server.distroless does not substitute HOST_IP'* ]]
+}
+
+@test "server/StatefulSet: distroless profile uses mounted config in Raft HA" {
+  cd "$(chart_dir)"
+  local args
+  args=$(helm template --show-only templates/server-statefulset.yaml \
+      -f values.distroless.yaml --set 'server.ha.enabled=true,server.ha.raft.enabled=true' . |
+      yq -r '.spec.template.spec.containers[0].args | join(" ")')
+
+  [ "$args" = 'server -config=/openbao/config/extraconfig-from-values.hcl' ]
+}
+
+@test "server/StatefulSet: distroless profile ignores comments and longer identifiers" {
+  cd "$(chart_dir)"
+  local config args
+  config=$(cat <<'HCL'
+# HOST_IP
+// POD_IP
+/* HOSTNAME */
+api_addr = "https://BAO_API_ADDR:8200" # TRANSIT_ADDR
+HCL
+)
+  args=$(helm template --show-only templates/server-statefulset.yaml \
+      -f values.distroless.yaml --set-string "server.standalone.config=$config" . |
+      yq -r '.spec.template.spec.containers[0].args | join(" ")')
+
+  [ "$args" = 'server -config=/openbao/config/extraconfig-from-values.hcl' ]
+}
+
+@test "server/StatefulSet: generated distroless args reject extraArgs" {
+  cd "$(chart_dir)"
+  run helm template -f values.distroless.yaml \
+      --set-string 'server.extraArgs=-log-level=debug' .
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'set server.args to the complete argument list instead'* ]]
+}
+
+@test "server/StatefulSet: distroless requires an explicit command list" {
+  cd "$(chart_dir)"
+  run helm template --set 'server.distroless=true' .
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'server.distroless requires server.command to be a list'* ]]
+}
+
+@test "server/StatefulSet: distroless requires an explicit lifecycle object" {
+  cd "$(chart_dir)"
+  run helm template --set 'server.distroless=true' \
+      --set-json 'server.command=["/usr/bin/bao"]' .
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'server.distroless requires server.lifecycle to be an object'* ]]
+}

@@ -614,12 +614,15 @@ server:
   # This is useful if OpenBao must be signaled, e.g. to send a SIGHUP for a log rotation
   shareProcessNamespace: false
 
-  # -- (list) Server command override. Items support Helm templating. Null keeps the chart command. An empty list uses the image entrypoint.
+  # -- Use values.distroless.yaml to set the server image, command, and lifecycle. When enabling the flag manually, provide a shell-free image, a command list, and a lifecycle object. This flag selects mode-aware args and a shell-capable Helm test image. Explicit args and test.image take precedence.
+  distroless: false
+
+  # -- (list) Server command override. Items support Helm templating. Null keeps the chart command. An empty list uses the image entrypoint. Set args as well unless the command accepts the generated shell script.
   command: null
-  # -- (list) Server argument override. Items support Helm templating. Null keeps the chart args. Any explicit list, including [], ignores extraArgs.
+  # -- (list) Server argument override. Items support Helm templating. Null keeps the chart args. Any explicit list, including [], ignores extraArgs. Set command as well unless the args are intended for /bin/sh -ec.
   args: null
 
-  # -- extraArgs is a string containing additional OpenBao server arguments.
+  # -- extraArgs is a string containing additional OpenBao server arguments. Generated distroless args reject this setting. Set the complete server.args list to override them.
   extraArgs: ""
 
   # -- extraPorts is a list of extra ports. Specified as a YAML list.
@@ -676,11 +679,11 @@ server:
   # Used to set the sleep time during the preStop step
   preStopSleepSeconds: 5
 
-  # -- (object) Server lifecycle override. Null keeps the chart hooks. An empty object disables all hooks, including postStart.
+  # -- (object) Server lifecycle override. Null keeps the chart hooks. An explicit object replaces the hooks and ignores postStart and preStopSleepSeconds. An empty object disables all hooks.
   lifecycle: null
 
   test:
-    # -- Full image reference for the Helm test pod. Supports Helm templating. Empty uses the server image.
+    # -- Full image reference for the Helm test pod. Supports Helm templating. Empty uses the server image, or the matching shell-capable OpenBao image with the distroless profile.
     image: ""
 
   # Used to define commands to run after the pod is ready.

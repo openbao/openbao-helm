@@ -1382,3 +1382,23 @@ affinity for the snapshotAgent cronjob pod
   {{- end -}}
   {{- toJson $rendered -}}
 {{- end -}}
+
+{{- define "openbao.distrolessArgs" -}}
+  {{- if .Values.server.extraArgs -}}
+    {{- fail "server.distroless does not support server.extraArgs with generated args; set server.args to the complete argument list instead" -}}
+  {{- end -}}
+  {{- if eq .mode "dev" -}}
+    {{- list "server" "-dev" | toJson -}}
+  {{- else -}}
+    {{- $config := include "openbao.config" . | trim -}}
+    {{- if not $config -}}
+      {{- fail "server.distroless requires a server configuration outside dev mode" -}}
+    {{- end -}}
+    {{- $config = regexReplaceAll `("(?:\\.|[^"\\])*")|#[^\n]*|//[^\n]*|(?s:/\*.*?\*/)` $config "${1} " -}}
+    {{- $placeholder := regexFind `\b(HOST_IP|POD_IP|HOSTNAME|API_ADDR|TRANSIT_ADDR|RAFT_ADDR)\b` $config -}}
+    {{- if $placeholder -}}
+      {{- fail (printf "server.distroless does not substitute %s in the server configuration; provide a configuration without legacy placeholders" $placeholder) -}}
+    {{- end -}}
+    {{- list "server" "-config=/openbao/config/extraconfig-from-values.hcl" | toJson -}}
+  {{- end -}}
+{{- end -}}
