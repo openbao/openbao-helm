@@ -7,6 +7,14 @@ SPDX-License-Identifier: MPL-2.0
 {{- if ne .mode "external" }}
 {{- if ne .mode "" }}
 {{- if .serverEnabled -}}
+{{- if .Values.server.distroless -}}
+  {{- if not (kindIs "slice" .Values.server.command) -}}
+    {{- fail "server.distroless requires server.command to be a list; use values.distroless.yaml or set server.command explicitly" -}}
+  {{- end -}}
+  {{- if not (kindIs "map" .Values.server.lifecycle) -}}
+    {{- fail "server.distroless requires server.lifecycle to be an object; use values.distroless.yaml or set server.lifecycle explicitly" -}}
+  {{- end -}}
+{{- end -}}
 # StatefulSet to run the actual openbao server cluster.
 apiVersion: apps/v1
 kind: StatefulSet
@@ -77,10 +85,20 @@ spec:
           {{ template "openbao.resources" . }}
           image: "{{ .Values.server.image.registry | default "docker.io" }}/{{ .Values.server.image.repository }}:{{ .Values.server.image.tag | default (trimPrefix "v" .Chart.AppVersion) }}"
           imagePullPolicy: {{ .Values.server.image.pullPolicy }}
+          {{- if kindIs "slice" .Values.server.command }}
+          command: {{ include "openbao.templatedStringList" (dict "values" .Values.server.command "context" .) }}
+          {{- else }}
           command:
           - "/bin/sh"
           - "-ec"
+          {{- end }}
+          {{- if kindIs "slice" .Values.server.args }}
+          args: {{ include "openbao.templatedStringList" (dict "values" .Values.server.args "context" .) }}
+          {{- else if .Values.server.distroless }}
+          args: {{ include "openbao.distrolessArgs" . }}
+          {{- else }}
           args: {{ template "openbao.args" . }}
+          {{- end }}
           {{- template "server.statefulSet.securityContext.container" . }}
           env:
             - name: HOST_IP
@@ -101,6 +119,10 @@ spec:
                   fieldPath: metadata.namespace
             - name: BAO_ADDR
               value: "{{ include "openbao.scheme" . }}://127.0.0.1:8200"
+            - name: HOSTNAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
             - name: BAO_API_ADDR
               {{- if .Values.server.ha.apiAddr }}
               value: {{ .Values.server.ha.apiAddr }}
@@ -111,10 +133,6 @@ spec:
               value: "true"
             - name: SKIP_SETCAP
               value: "true"
-            - name: HOSTNAME
-              valueFrom:
-                fieldRef:
-                  fieldPath: metadata.name
             - name: BAO_CLUSTER_ADDR
               {{- if .Values.server.ha.clusterAddr }}
               value: {{ .Values.server.ha.clusterAddr | quote }}
@@ -168,7 +186,7 @@ spec:
             #   1 - error
             #   2 - sealed
             exec:
-              command: ["/bin/sh", "-ec", "bao status -tls-skip-verify"]
+              command: ["bao", "status", "-tls-skip-verify"]
             {{- end }}
             failureThreshold: {{ .Values.server.readinessProbe.failureThreshold }}
             initialDelaySeconds: {{ .Values.server.readinessProbe.initialDelaySeconds }}
@@ -196,11 +214,14 @@ spec:
             successThreshold: {{ .Values.server.livenessProbe.successThreshold }}
             timeoutSeconds: {{ .Values.server.livenessProbe.timeoutSeconds }}
           {{- end }}
+          {{- if kindIs "map" .Values.server.lifecycle }}
+          {{- with .Values.server.lifecycle }}
+          lifecycle: {{ toYaml . | nindent 12 }}
+          {{- end }}
+          {{- else }}
           lifecycle:
-            # openbao container doesn't receive SIGTERM from Kubernetes
-            # and after the grace period ends, Kube sends SIGKILL.  This
-            # causes issues with graceful shutdowns such as deregistering itself
-            # from Consul (zombie services).
+            # The legacy hook signals OpenBao before it returns. Kubernetes
+            # can also send SIGTERM when the hook completes if OpenBao is still running.
             preStop:
               exec:
                 command: [
@@ -218,6 +239,7 @@ spec:
                 - {{ . | quote }}
                 {{- end }}
             {{- end }}
+          {{- end }}
         {{- if .Values.server.extraContainers }}
           {{ tpl (toYaml .Values.server.extraContainers) . | nindent 8}}
         {{- end }}

@@ -1,0 +1,30 @@
+# Copyright (c) HashiCorp, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
+# The profile starts OpenBao directly and requires a Kubernetes cluster with
+# lifecycle sleep support. For HA with Consul, configure a concrete address or
+# a DNS name in server.ha.config before enabling this profile.
+# For Raft HA, keep server.ha.config or server.standalone.config set so the
+# chart mounts the ConfigMap containing server.ha.raft.config.
+# The placeholder check is lexical. Review embedded tokens such as MY_POD_IP
+# and heredoc bodies manually before switching from the shell entrypoint.
+# The Helm test image uses the server registry and the openbao/openbao
+# repository path. Set server.test.image if your mirror uses a different path
+# or the server image pin has no matching tag in the shell-capable repository.
+# Before upgrading an existing deployment, verify that UID 65532 can access
+# its data. OpenShift may assign the UID through its security context instead.
+# For large Raft volumes, consider setting fsGroupChangePolicy to OnRootMismatch
+# in server.statefulSet.securityContext.pod if the storage driver supports it.
+server:
+  distroless: true
+  image:
+    registry: ghcr.io
+    repository: openbao/openbao-distroless
+  uid: 65532
+  gid: 65532
+  command:
+    - /usr/bin/bao
+  lifecycle:
+    preStop:
+      sleep:
+        seconds: 5

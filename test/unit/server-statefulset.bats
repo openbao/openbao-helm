@@ -1173,7 +1173,7 @@ load _helpers
   local actual=$(helm template \
       --show-only templates/server-statefulset.yaml \
       . | tee /dev/stderr |
-      yq -r '.spec.template.spec.containers[0].readinessProbe.exec.command[2]' | tee /dev/stderr)
+      yq -r '.spec.template.spec.containers[0].readinessProbe.exec.command | join(" ")' | tee /dev/stderr)
   [ "${actual}" = "bao status -tls-skip-verify" ]
 }
 
@@ -1983,4 +1983,144 @@ load _helpers
       . | tee /dev/stderr |
       yq -r '.spec.podManagementPolicy' | tee /dev/stderr)
   [ "${actual}" = "OrderedReady" ]
+}
+
+@test "server/standalone-StatefulSet: unset command and args keep chart defaults" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-string 'server.extraArgs=-log-level=debug' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r '.command | join(" ")' <<< "$container")" = '/bin/sh -ec' ]
+  [ "$(yq -r '.args[0] | contains("-log-level=debug")' <<< "$container")" = 'true' ]
+}
+
+@test "server/standalone-StatefulSet: empty command and args override chart defaults" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.command=[]' \
+      --set-json 'server.args=[]' \
+      --set-string 'server.extraArgs=-log-level=debug' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r 'has("command") and has("args")' <<< "$container")" = 'true' ]
+  [ "$(yq -r '.command | length' <<< "$container")" = '0' ]
+  [ "$(yq -r '.args | length' <<< "$container")" = '0' ]
+}
+
+@test "server/standalone-StatefulSet: command and args render literal and templated items" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.command=["/usr/bin/bao","{{ .Release.Name }}"]' \
+      --set-json 'server.args=["server","-config=/config/{{ .Release.Name }}.hcl"]' \
+      --set-string 'server.extraArgs=-log-level=debug' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r '.command | join(" ")' <<< "$container")" = '/usr/bin/bao release-name' ]
+  [ "$(yq -r '.args | join(" ")' <<< "$container")" = 'server -config=/config/release-name.hcl' ]
+}
+
+@test "server/standalone-StatefulSet: unset lifecycle keeps preStop and postStart" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.postStart=["bao","status"]' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r '.lifecycle.preStop.exec.command[2]' <<< "$container")" = 'sleep 5 && kill -SIGTERM $(pidof bao)' ]
+  [ "$(yq -r '.lifecycle.postStart.exec.command | join(" ")' <<< "$container")" = 'bao status' ]
+}
+
+@test "server/standalone-StatefulSet: empty lifecycle disables all hooks" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.lifecycle={}' \
+      --set-json 'server.postStart=["bao","status"]' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r 'has("lifecycle")' <<< "$container")" = 'false' ]
+}
+
+@test "server/standalone-StatefulSet: lifecycle sleep replaces legacy hooks" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.lifecycle={"preStop":{"sleep":{"seconds":4}}}' \
+      --set-json 'server.postStart=["bao","status"]' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r '.lifecycle.preStop.sleep.seconds' <<< "$container")" = '4' ]
+  [ "$(yq -r '.lifecycle.preStop | has("exec")' <<< "$container")" = 'false' ]
+  [ "$(yq -r '.lifecycle | has("postStart")' <<< "$container")" = 'false' ]
+}
+
+@test "server/StatefulSet: distroless profile selects dev args in dev mode" {
+  cd "$(chart_dir)"
+  local args
+  args=$(helm template --show-only templates/server-statefulset.yaml \
+      -f values.distroless.yaml --set 'server.dev.enabled=true' . |
+      yq -r '.spec.template.spec.containers[0].args | join(" ")')
+
+  [ "$args" = 'server -dev' ]
+}
+
+@test "server/StatefulSet: distroless profile rejects unsubstituted Consul address" {
+  cd "$(chart_dir)"
+  run helm template -f values.distroless.yaml --set 'server.ha.enabled=true' .
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'server.distroless does not substitute HOST_IP'* ]]
+}
+
+@test "server/StatefulSet: distroless profile uses mounted config in Raft HA" {
+  cd "$(chart_dir)"
+  local args
+  args=$(helm template --show-only templates/server-statefulset.yaml \
+      -f values.distroless.yaml --set 'server.ha.enabled=true,server.ha.raft.enabled=true' . |
+      yq -r '.spec.template.spec.containers[0].args | join(" ")')
+
+  [ "$args" = 'server -config=/openbao/config/extraconfig-from-values.hcl' ]
+}
+
+@test "server/StatefulSet: distroless profile ignores comments and longer identifiers" {
+  cd "$(chart_dir)"
+  local config args
+  config=$(cat <<'HCL'
+# HOST_IP
+// POD_IP
+/* HOSTNAME */
+api_addr = "https://BAO_API_ADDR:8200" # TRANSIT_ADDR
+HCL
+)
+  args=$(helm template --show-only templates/server-statefulset.yaml \
+      -f values.distroless.yaml --set-string "server.standalone.config=$config" . |
+      yq -r '.spec.template.spec.containers[0].args | join(" ")')
+
+  [ "$args" = 'server -config=/openbao/config/extraconfig-from-values.hcl' ]
+}
+
+@test "server/StatefulSet: generated distroless args reject extraArgs" {
+  cd "$(chart_dir)"
+  run helm template -f values.distroless.yaml \
+      --set-string 'server.extraArgs=-log-level=debug' .
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'set server.args to the complete argument list instead'* ]]
+}
+
+@test "server/StatefulSet: distroless requires an explicit command list" {
+  cd "$(chart_dir)"
+  run helm template --set 'server.distroless=true' .
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'server.distroless requires server.command to be a list'* ]]
+}
+
+@test "server/StatefulSet: distroless requires an explicit lifecycle object" {
+  cd "$(chart_dir)"
+  run helm template --set 'server.distroless=true' \
+      --set-json 'server.command=["/usr/bin/bao"]' .
+  [ "$status" -ne 0 ]
+  [[ "$output" == *'server.distroless requires server.lifecycle to be an object'* ]]
 }

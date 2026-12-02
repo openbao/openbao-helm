@@ -246,10 +246,10 @@ for users looking to use this chart with Consul Helm.
             [ -n "${API_ADDR}" ] && sed -Ei "s|API_ADDR|${API_ADDR?}|g" /tmp/storageconfig.hcl;
             [ -n "${TRANSIT_ADDR}" ] && sed -Ei "s|TRANSIT_ADDR|${TRANSIT_ADDR?}|g" /tmp/storageconfig.hcl;
             [ -n "${RAFT_ADDR}" ] && sed -Ei "s|RAFT_ADDR|${RAFT_ADDR?}|g" /tmp/storageconfig.hcl;
-            /usr/local/bin/docker-entrypoint.sh bao server -config=/tmp/storageconfig.hcl {{ .Values.server.extraArgs }}
+            exec /usr/local/bin/docker-entrypoint.sh bao server -config=/tmp/storageconfig.hcl {{ .Values.server.extraArgs }}
    {{ else if eq .mode "dev" }}
           - |
-            /usr/local/bin/docker-entrypoint.sh bao server -dev {{ .Values.server.extraArgs }}
+            exec /usr/local/bin/docker-entrypoint.sh bao server -dev {{ .Values.server.extraArgs }}
   {{ end }}
 {{- end -}}
 
@@ -1373,4 +1373,32 @@ affinity for the snapshotAgent cronjob pod
             {{- toYaml .Values.snapshotAgent.affinity | nindent 12 }}
           {{- end }}
   {{- end }}
+{{- end -}}
+
+{{- define "openbao.templatedStringList" -}}
+  {{- $rendered := list -}}
+  {{- range .values -}}
+    {{- $rendered = append $rendered (tpl . $.context) -}}
+  {{- end -}}
+  {{- toJson $rendered -}}
+{{- end -}}
+
+{{- define "openbao.distrolessArgs" -}}
+  {{- if .Values.server.extraArgs -}}
+    {{- fail "server.distroless does not support server.extraArgs with generated args; set server.args to the complete argument list instead" -}}
+  {{- end -}}
+  {{- if eq .mode "dev" -}}
+    {{- list "server" "-dev" | toJson -}}
+  {{- else -}}
+    {{- $config := include "openbao.config" . | trim -}}
+    {{- if not $config -}}
+      {{- fail "server.distroless requires a server configuration outside dev mode" -}}
+    {{- end -}}
+    {{- $config = regexReplaceAll `("(?:\\.|[^"\\])*")|#[^\n]*|//[^\n]*|(?s:/\*.*?\*/)` $config "${1} " -}}
+    {{- $placeholder := regexFind `\b(HOST_IP|POD_IP|HOSTNAME|API_ADDR|TRANSIT_ADDR|RAFT_ADDR)\b` $config -}}
+    {{- if $placeholder -}}
+      {{- fail (printf "server.distroless does not substitute %s in the server configuration; provide a configuration without legacy placeholders" $placeholder) -}}
+    {{- end -}}
+    {{- list "server" "-config=/openbao/config/extraconfig-from-values.hcl" | toJson -}}
+  {{- end -}}
 {{- end -}}

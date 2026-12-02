@@ -157,6 +157,7 @@ Kubernetes: `>= 1.30.0-0`
 | injector.webhookAnnotations | object | `{}` |  |
 | server.affinity | string | `"podAntiAffinity:\n  requiredDuringSchedulingIgnoredDuringExecution:\n    - labelSelector:\n        matchLabels:\n          app.kubernetes.io/name: {{ template \"openbao.name\" . }}\n          app.kubernetes.io/instance: \"{{ .Release.Name }}\"\n          component: server\n      topologyKey: kubernetes.io/hostname\n"` |  |
 | server.annotations | object | `{}` |  |
+| server.args | list | `nil` | Server argument override. Items support Helm templating. Null keeps the chart args. Any explicit list, including [], ignores extraArgs. Set command as well unless the args are intended for /bin/sh -ec. |
 | server.auditStorage.accessMode | string | `"ReadWriteOnce"` |  |
 | server.auditStorage.annotations | object | `{}` |  |
 | server.auditStorage.enabled | bool | `false` |  |
@@ -165,6 +166,7 @@ Kubernetes: `>= 1.30.0-0`
 | server.auditStorage.size | string | `"10Gi"` |  |
 | server.auditStorage.storageClass | string | `nil` |  |
 | server.authDelegator.enabled | bool | `true` |  |
+| server.command | list | `nil` | Server command override. Items support Helm templating. Null keeps the chart command. An empty list uses the image entrypoint. Set args as well unless the command accepts the generated shell script. |
 | server.configAnnotation | bool | `false` |  |
 | server.dataStorage.accessMode | string | `"ReadWriteOnce"` |  |
 | server.dataStorage.annotations | object | `{}` |  |
@@ -175,8 +177,9 @@ Kubernetes: `>= 1.30.0-0`
 | server.dataStorage.storageClass | string | `nil` |  |
 | server.dev.devRootToken | string | `"root"` |  |
 | server.dev.enabled | bool | `false` |  |
+| server.distroless | bool | `false` | Use values.distroless.yaml to set the server image, command, and lifecycle. When enabling the flag manually, provide a shell-free image, a command list, and a lifecycle object. This flag selects mode-aware args and a shell-capable Helm test image. Explicit args and test.image take precedence. |
 | server.enabled | string | `"-"` |  |
-| server.extraArgs | string | `""` | extraArgs is a string containing additional OpenBao server arguments. |
+| server.extraArgs | string | `""` | extraArgs is a string containing additional OpenBao server arguments. Generated distroless args reject this setting. Set the complete server.args list to override them. |
 | server.extraContainers | string | `nil` |  |
 | server.extraEnvironmentVars | object | `{}` |  |
 | server.extraInitContainers | list | `[]` | extraInitContainers is a list of init containers. Specified as a YAML list. This is useful if you need to run a script to provision TLS certificates or write out configuration files in a dynamic way. |
@@ -235,6 +238,7 @@ Kubernetes: `>= 1.30.0-0`
 | server.ingress.labels | object | `{}` |  |
 | server.ingress.pathType | string | `"Prefix"` |  |
 | server.ingress.tls | list | `[]` |  |
+| server.lifecycle | object | `nil` | Server lifecycle override. Null keeps the chart hooks. An explicit object replaces the hooks and ignores postStart and preStopSleepSeconds. An empty object disables all hooks. |
 | server.livenessProbe.enabled | bool | `false` |  |
 | server.livenessProbe.execCommand | list | `[]` |  |
 | server.livenessProbe.failureThreshold | int | `2` |  |
@@ -308,6 +312,7 @@ Kubernetes: `>= 1.30.0-0`
 | server.statefulSet.securityContext.container | object | `{}` |  |
 | server.statefulSet.securityContext.pod | object | `{}` |  |
 | server.terminationGracePeriodSeconds | int | `10` |  |
+| server.test.image | string | `""` | Full image reference for the Helm test pod. Supports Helm templating. Empty uses the server image, or the matching shell-capable OpenBao image with the distroless profile. |
 | server.tolerations | list | `[]` |  |
 | server.topologySpreadConstraints | list | `[]` |  |
 | server.updateStrategyType | string | `"OnDelete"` |  |
