@@ -1984,3 +1984,76 @@ load _helpers
       yq -r '.spec.podManagementPolicy' | tee /dev/stderr)
   [ "${actual}" = "OrderedReady" ]
 }
+
+@test "server/standalone-StatefulSet: unset command and args keep chart defaults" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-string 'server.extraArgs=-log-level=debug' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r '.command | join(" ")' <<< "$container")" = '/bin/sh -ec' ]
+  [ "$(yq -r '.args[0] | contains("-log-level=debug")' <<< "$container")" = 'true' ]
+}
+
+@test "server/standalone-StatefulSet: empty command and args override chart defaults" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.command=[]' \
+      --set-json 'server.args=[]' \
+      --set-string 'server.extraArgs=-log-level=debug' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r 'has("command") and has("args")' <<< "$container")" = 'true' ]
+  [ "$(yq -r '.command | length' <<< "$container")" = '0' ]
+  [ "$(yq -r '.args | length' <<< "$container")" = '0' ]
+}
+
+@test "server/standalone-StatefulSet: command and args render literal and templated items" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.command=["/usr/bin/bao","{{ .Release.Name }}"]' \
+      --set-json 'server.args=["server","-config=/config/{{ .Release.Name }}.hcl"]' \
+      --set-string 'server.extraArgs=-log-level=debug' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r '.command | join(" ")' <<< "$container")" = '/usr/bin/bao release-name' ]
+  [ "$(yq -r '.args | join(" ")' <<< "$container")" = 'server -config=/config/release-name.hcl' ]
+}
+
+@test "server/standalone-StatefulSet: unset lifecycle keeps preStop and postStart" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.postStart=["bao","status"]' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r '.lifecycle.preStop.exec.command[2]' <<< "$container")" = 'sleep 5 && kill -SIGTERM $(pidof bao)' ]
+  [ "$(yq -r '.lifecycle.postStart.exec.command | join(" ")' <<< "$container")" = 'bao status' ]
+}
+
+@test "server/standalone-StatefulSet: empty lifecycle disables all hooks" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.lifecycle={}' \
+      --set-json 'server.postStart=["bao","status"]' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r 'has("lifecycle")' <<< "$container")" = 'false' ]
+}
+
+@test "server/standalone-StatefulSet: lifecycle sleep replaces legacy hooks" {
+  cd "$(chart_dir)"
+  local container
+  container=$(helm template --show-only templates/server-statefulset.yaml \
+      --set-json 'server.lifecycle={"preStop":{"sleep":{"seconds":4}}}' \
+      --set-json 'server.postStart=["bao","status"]' . |
+      yq -r '.spec.template.spec.containers[0]')
+
+  [ "$(yq -r '.lifecycle.preStop.sleep.seconds' <<< "$container")" = '4' ]
+  [ "$(yq -r '.lifecycle.preStop | has("exec")' <<< "$container")" = 'false' ]
+  [ "$(yq -r '.lifecycle | has("postStart")' <<< "$container")" = 'false' ]
+}

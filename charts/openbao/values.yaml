@@ -614,7 +614,9 @@ server:
   # This is useful if OpenBao must be signaled, e.g. to send a SIGHUP for a log rotation
   shareProcessNamespace: false
 
+  # -- (list) Server command override. Items support Helm templating. Null keeps the chart command. An empty list uses the image entrypoint.
   command: null
+  # -- (list) Server argument override. Items support Helm templating. Null keeps the chart args. Any explicit list, including [], ignores extraArgs.
   args: null
 
   # -- extraArgs is a string containing additional OpenBao server arguments.
@@ -674,9 +676,11 @@ server:
   # Used to set the sleep time during the preStop step
   preStopSleepSeconds: 5
 
+  # -- (object) Server lifecycle override. Null keeps the chart hooks. An empty object disables all hooks, including postStart.
   lifecycle: null
 
   test:
+    # -- Full image reference for the Helm test pod. Supports Helm templating. Empty uses the server image.
     image: ""
 
   # Used to define commands to run after the pod is ready.
