@@ -437,6 +437,26 @@ load _helpers
   [ "${value}" = "https://example.com:8200" ]
 }
 
+@test "server/ha-StatefulSet: api addr can reference HOSTNAME" {
+  cd "$(chart_dir)"
+  local env
+  env=$(helm template \
+      --show-only templates/server-statefulset.yaml \
+      --set 'server.ha.enabled=true' \
+      --set-string 'server.ha.apiAddr=https://$(HOSTNAME).example.com:8200' \
+      . | yq -r '.spec.template.spec.containers[0].env')
+
+  local hostname_index api_addr_index api_addr
+  hostname_index=$(yq -r 'to_entries[] | select(.value.name == "HOSTNAME") | .key' <<< "$env")
+  api_addr_index=$(yq -r 'to_entries[] | select(.value.name == "BAO_API_ADDR") | .key' <<< "$env")
+  api_addr=$(yq -r '.[] | select(.name == "BAO_API_ADDR") | .value' <<< "$env")
+
+  [[ "$hostname_index" =~ ^[0-9]+$ ]]
+  [[ "$api_addr_index" =~ ^[0-9]+$ ]]
+  [ "$hostname_index" -lt "$api_addr_index" ]
+  [ "$api_addr" = 'https://$(HOSTNAME).example.com:8200' ]
+}
+
 #--------------------------------------------------------------------
 # BAO_CLUSTER_ADDR renders
 
@@ -789,4 +809,14 @@ local value=$(echo $rendered |
       . | tee /dev/stderr |
       yq '.spec.template.spec.securityContext.runAsGroup | length > 0' | tee /dev/stderr)
   [ "${actual}" = "false" ]
+}
+
+@test "server/ha-StatefulSet: startup execs the entrypoint" {
+  cd "$(chart_dir)"
+  local args
+  args=$(helm template \
+      --show-only templates/server-statefulset.yaml \
+      --set 'server.ha.enabled=true' \
+      . | yq -r '.spec.template.spec.containers[0].args[0]')
+  [[ "${args}" == *'exec /usr/local/bin/docker-entrypoint.sh bao server'* ]]
 }

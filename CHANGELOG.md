@@ -1,5 +1,7 @@
 ## Unreleased
 
+- fix: Run OpenBao as PID 1, use a shell-free readiness probe, and expand pod names in API addresses.
+
 ## 0.30.8
 
 - chore: bump OpenBao to v2.7.3
