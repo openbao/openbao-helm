@@ -1,6 +1,7 @@
 ## Unreleased
 
 - chore: bump openbao-snapshot-agent to v0.5.0
+- feat(server): expose the optional PodDisruptionBudget unhealthyPodEvictionPolicy.
 
 ## 0.30.8
 
