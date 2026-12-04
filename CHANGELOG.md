@@ -1,6 +1,7 @@
 ## Unreleased
 
 - chore: bump openbao-snapshot-agent to v0.5.0
+- feat(telemetry): expose ServiceMonitor target and metric relabeling lists.
 
 ## 0.30.8
 
