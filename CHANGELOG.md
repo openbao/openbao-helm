@@ -1,6 +1,7 @@
 ## Unreleased
 
 - chore: bump openbao-snapshot-agent to v0.5.0
+- feat(snapshot): support named snapshot jobs with separate schedules, credentials and disjoint S3 paths. Enabling named jobs replaces the existing unnamed CronJob.
 
 ## 0.30.8
 
