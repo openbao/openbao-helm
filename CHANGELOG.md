@@ -1,6 +1,7 @@
 ## Unreleased
 
 - chore: bump openbao-snapshot-agent to v0.5.0
+- feat(server): support additional per-pod persistent volume claim templates.
 
 ## 0.30.8
 
