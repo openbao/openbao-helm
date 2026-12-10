@@ -1,0 +1,42 @@
+{{ template "openbao.mode" . }}
+{{- if .serverEnabled }}
+{{- if eq .mode "ha" }}
+{{- if eq (.Values.server.serviceAccount.serviceDiscovery.enabled | toString) "true" }}
+{{- if eq (.Values.server.serviceAccount.serviceDiscovery.admissionPolicy | toString) "true" -}}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ include "openbao.namespace" . }}-{{ template "openbao.fullname" . }}-discovery-labels-only
+  labels:
+    helm.sh/chart: {{ include "openbao.chart" . }}
+    app.kubernetes.io/name: {{ include "openbao.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["UPDATE"]
+        resources: ["pods"]
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: {{ include "openbao.namespace" . }}
+  matchConditions:
+    - name: openbao
+      expression: request.userInfo.username == "system:serviceaccount:{{ include "openbao.namespace" . }}:{{ template "openbao.serviceAccount.name" . }}"
+  validations:
+    - expression: request.userInfo.?extra["authentication.kubernetes.io/pod-uid"][0].orValue("") == oldObject.metadata.uid
+      message: You may only patch your own pod.
+    - expression: >-
+        object.spec == oldObject.spec &&
+        object.metadata.?annotations == oldObject.metadata.?annotations &&
+        object.metadata.?ownerReferences == oldObject.metadata.?ownerReferences &&
+        object.metadata.?finalizers == oldObject.metadata.?finalizers &&
+        object.metadata.?generateName == oldObject.metadata.?generateName
+      message: You may only change labels.
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

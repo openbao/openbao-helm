@@ -1,0 +1,21 @@
+{{ template "openbao.mode" . }}
+{{- if .serverEnabled }}
+{{- if eq .mode "ha" }}
+{{- if eq (.Values.server.serviceAccount.serviceDiscovery.enabled | toString) "true" }}
+{{- if eq (.Values.server.serviceAccount.serviceDiscovery.admissionPolicy | toString) "true" -}}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ include "openbao.namespace" . }}-{{ template "openbao.fullname" . }}-discovery-labels-only-binding
+  labels:
+    helm.sh/chart: {{ include "openbao.chart" . }}
+    app.kubernetes.io/name: {{ include "openbao.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  policyName: {{ include "openbao.namespace" . }}-{{ template "openbao.fullname" . }}-discovery-labels-only
+  validationActions: ["Deny"]
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
