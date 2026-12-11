@@ -1,0 +1,79 @@
+suite: OpenBao Server Discovery ValidatingAdmissionPolicy Test
+templates:
+  - templates/server-discovery-validatingadmissionpolicy.yaml
+release:
+  name: "release-name"
+  namespace: "default"
+tests:
+  - it: "server/DiscoveryValidatingAdmissionPolicy: disabled by default without ha"
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: "server/DiscoveryValidatingAdmissionPolicy: enabled by default with ha"
+    set:
+      server.ha.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+
+  - it: "server/DiscoveryValidatingAdmissionPolicy: can disable with server.enabled false"
+    set:
+      server.enabled: false
+      server.ha.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: "server/DiscoveryValidatingAdmissionPolicy: can disable with server.serviceAccount.serviceDiscovery.enabled false"
+    set:
+      server.ha.enabled: true
+      server.serviceAccount.serviceDiscovery.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: "server/DiscoveryValidatingAdmissionPolicy: can disable with server.serviceAccount.serviceDiscovery.admissionPolicy false"
+    set:
+      server.ha.enabled: true
+      server.serviceAccount.serviceDiscovery.admissionPolicy: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: "server/DiscoveryValidatingAdmissionPolicy: namespace (case 1)"
+    release:
+      namespace: "foo"
+    set:
+      server.ha.enabled: true
+    asserts:
+      - equal:
+          path: spec.matchConstraints.namespaceSelector.matchLabels["kubernetes.io/metadata.name"]
+          value: "foo"
+      - equal:
+          path: spec.matchConditions[0].expression
+          value: "request.userInfo.username == \"system:serviceaccount:foo:release-name-openbao\""
+
+  - it: "server/DiscoveryValidatingAdmissionPolicy: namespace (case 2)"
+    release:
+      namespace: "foo"
+    set:
+      server.ha.enabled: true
+      global.namespace: "bar"
+    asserts:
+      - equal:
+          path: spec.matchConstraints.namespaceSelector.matchLabels["kubernetes.io/metadata.name"]
+          value: "bar"
+      - equal:
+          path: spec.matchConditions[0].expression
+          value: "request.userInfo.username == \"system:serviceaccount:bar:release-name-openbao\""
+
+  - it: "server/DiscoveryValidatingAdmissionPolicy: matches custom service account"
+    set:
+      server.ha.enabled: true
+      server.serviceAccount.create: false
+      server.serviceAccount.name: "bar"
+    asserts:
+      - equal:
+          path: spec.matchConditions[0].expression
+          value: "request.userInfo.username == \"system:serviceaccount:default:bar\""
