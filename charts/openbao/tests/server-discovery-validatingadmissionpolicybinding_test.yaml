@@ -5,12 +5,12 @@ release:
   name: "release-name"
   namespace: "default"
 tests:
-  - it: "server/DiscoveryValidatingAdmissionPolicyBinding: enabled by default with ha (case 1)"
+  - it: "server/DiscoveryValidatingAdmissionPolicyBinding: disabled by default without ha"
     asserts:
       - hasDocuments:
           count: 0
 
-  - it: "server/DiscoveryValidatingAdmissionPolicyBinding: enabled by default with ha (case 2)"
+  - it: "server/DiscoveryValidatingAdmissionPolicyBinding: enabled by default with ha"
     set:
       server.ha.enabled: true
     asserts:
