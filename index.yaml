@@ -5,6 +5,44 @@ entries:
       artifacthub.io/changes: |
         - kind: changed
           description: |
+            Bump OpenBao to 2.7.4
+        - kind: changed
+          description: |
+            Bump Snapshot Agent to 0.5.0
+      artifacthub.io/containsSecurityUpdates: "true"
+      charts.openshift.io/name: OpenBao
+      charts.openshift.io/provider: OpenBao
+    apiVersion: v2
+    appVersion: v2.7.4
+    created: "2026-12-17T22:03:13.928637093Z"
+    description: Official OpenBao Chart
+    digest: 02663a5937d32ed7ac30d1979c7c33104a0d4802d6148cda9c7bdb8b187b6bf1
+    home: https://github.com/openbao/openbao-helm
+    icon: https://raw.githubusercontent.com/openbao/artwork/refs/heads/main/color/openbao-color.svg
+    keywords:
+    - vault
+    - openbao
+    - security
+    - encryption
+    - secrets
+    - management
+    - automation
+    - infrastructure
+    kubeVersion: '>= 1.30.0-0'
+    maintainers:
+    - email: openbao-security@lists.openssf.org
+      name: OpenBao
+      url: https://openbao.org
+    name: openbao
+    sources:
+    - https://github.com/openbao/openbao-helm
+    urls:
+    - https://github.com/openbao/openbao-helm/releases/download/openbao-0.30.9/openbao-0.30.9.tgz
+    version: 0.30.9
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
+          description: |
             Bump OpenBao to 2.7.3
       artifacthub.io/containsSecurityUpdates: "true"
       charts.openshift.io/name: OpenBao
@@ -2945,4 +2983,4 @@ entries:
     urls:
     - https://github.com/openbao/openbao-helm/releases/download/openbao-0.2.0/openbao-0.2.0.tgz
     version: 0.2.0
-generated: "2026-11-19T19:57:42.338280137Z"
+generated: "2026-12-17T22:03:13.928871424Z"
