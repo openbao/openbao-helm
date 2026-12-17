@@ -1,5 +1,8 @@
 ## Unreleased
 
+## 0.30.9
+
+- chore: bump OpenBao to v2.7.4
 - chore: bump openbao-snapshot-agent to v0.5.0
 
 ## 0.30.8
