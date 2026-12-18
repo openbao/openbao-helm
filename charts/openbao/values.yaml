@@ -1142,6 +1142,9 @@ server:
     # See https://openbao.org/docs/configuration/service-registration/kubernetes
     serviceDiscovery:
       enabled: true
+      # Creates cluster-scoped admission policy to limit the service account access.
+      # Needs to be disabled for namespaced deployments.
+      admissionPolicy: true
 
   # Settings for the statefulSet used to run OpenBao.
   statefulSet:
