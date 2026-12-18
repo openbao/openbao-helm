@@ -1,5 +1,7 @@
 ## Unreleased
 
+- feat(images): add a global registry override and snapshot-agent registry option, preserving existing references when unset. Extra init and sidecar containers opt in with a map-valued image. An optional image sha is appended as repository:tag@sha.
+
 ## 0.30.9
 
 - chore: bump OpenBao to v2.7.4
