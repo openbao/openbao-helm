@@ -25,6 +25,9 @@
                                 },
                                 "tag": {
                                     "type": "string"
+                                },
+                                "digest": {
+                                    "type": "string"
                                 }
                             }
                         },
@@ -109,6 +112,9 @@
                             "type": "string"
                         },
                         "tag": {
+                            "type": "string"
+                        },
+                        "digest": {
                             "type": "string"
                         }
                     }
@@ -245,6 +251,9 @@
                 },
                 "tlsDisable": {
                     "type": "boolean"
+                },
+                "imageRegistry": {
+                    "type": "string"
                 }
             }
         },
@@ -301,6 +310,9 @@
                             "type": "string"
                         },
                         "tag": {
+                            "type": "string"
+                        },
+                        "digest": {
                             "type": "string"
                         }
                     }
@@ -365,6 +377,9 @@
                             "type": "string"
                         },
                         "tag": {
+                            "type": "string"
+                        },
+                        "digest": {
                             "type": "string"
                         }
                     }
@@ -754,6 +769,9 @@
                             "type": "string"
                         },
                         "tag": {
+                            "type": "string"
+                        },
+                        "digest": {
                             "type": "string"
                         }
                     }
@@ -1217,6 +1235,31 @@
                         "array"
                     ]
                 }
+            }
+        },
+        "snapshotAgent": {
+            "type": "object",
+            "properties": {
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "pullPolicy": {
+                            "type": "string"
+                        },
+                        "registry": {
+                            "type": "string"
+                        },
+                        "repository": {
+                            "type": "string"
+                        },
+                        "tag": {
+                            "type": "string"
+                        },
+                        "digest": {
+                            "type": "string"
+        }
+    }
+}
             }
         }
     }

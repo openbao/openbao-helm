@@ -1,0 +1,109 @@
+suite: OpenBao Image Digest Test
+templates:
+- templates/server-statefulset.yaml
+- templates/tests/server-test.yaml
+- templates/injector-deployment.yaml
+- templates/csi-daemonset.yaml
+- templates/snapshotagent-cronjob.yaml
+tests:
+- it: uses server.image.digest instead of the tag in templates/server-statefulset.yaml
+  template: templates/server-statefulset.yaml
+  set:
+    server.image.tag: ignored
+    server.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[0].image
+      value: quay.io/openbao/openbao@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- it: uses server.image.digest instead of the tag in templates/tests/server-test.yaml
+  template: templates/tests/server-test.yaml
+  set:
+    server.image.tag: ignored
+    server.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  asserts:
+  - equal:
+      path: spec.containers[0].image
+      value: quay.io/openbao/openbao@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- it: uses injector.image.digest instead of the tag in templates/injector-deployment.yaml
+  template: templates/injector-deployment.yaml
+  set:
+    injector.image.tag: ignored
+    injector.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[0].image
+      value: docker.io/hashicorp/vault-k8s@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- it: uses injector.agentImage.digest instead of the tag in templates/injector-deployment.yaml
+  template: templates/injector-deployment.yaml
+  set:
+    injector.agentImage.tag: ignored
+    injector.agentImage.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[0].env[?(@.name == "AGENT_INJECT_VAULT_IMAGE")].value
+      value: quay.io/openbao/openbao@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- it: uses csi.image.digest instead of the tag in templates/csi-daemonset.yaml
+  template: templates/csi-daemonset.yaml
+  set:
+    csi.enabled: true
+    csi.image.tag: ignored
+    csi.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[0].image
+      value: quay.io/openbao/openbao-csi-provider@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- it: uses csi.agent.image.digest instead of the tag in templates/csi-daemonset.yaml
+  template: templates/csi-daemonset.yaml
+  set:
+    csi.enabled: true
+    csi.agent.image.tag: ignored
+    csi.agent.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[1].image
+      value: quay.io/openbao/openbao@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- it: uses snapshotAgent.image.digest instead of the tag in templates/snapshotagent-cronjob.yaml
+  template: templates/snapshotagent-cronjob.yaml
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.image.tag: ignored
+    snapshotAgent.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  asserts:
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].image
+      value: ghcr.io/openbao/openbao-snapshot-agent@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- it: allows a sidecar digest without a tag
+  template: templates/server-statefulset.yaml
+  set:
+    global.imageRegistry: mirror.example/project
+    server.extraContainers:
+    - name: sidecar
+      image:
+        repository: library/busybox
+        digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[1].image
+      value: mirror.example/project/library/busybox@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- it: uses digest pinning with a global registry override
+  template: templates/server-statefulset.yaml
+  set:
+    global.imageRegistry: mirror.example/project/
+    server.image.digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  asserts:
+  - equal:
+      path: spec.template.spec.containers[0].image
+      value: mirror.example/project/openbao/openbao@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- asserts:
+  - equal:
+      path: spec.template.spec.initContainers[0].image
+      value: mirror.example/project/library/busybox@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  it: allows an init container digest without a tag
+  set:
+    global.imageRegistry: mirror.example/project
+    server.extraInitContainers:
+    - image:
+        digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        repository: library/busybox
+      name: sidecar
+  template: templates/server-statefulset.yaml

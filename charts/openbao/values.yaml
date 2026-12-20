@@ -4,6 +4,10 @@
 # Available parameters and their default values for the OpenBao chart.
 
 global:
+  # -- Registry prefix for chart images and map-valued extra container images, overriding
+  # per-image registries. May include a mirror project path.
+  imageRegistry: ""
+
   # -- enabled is the master enabled switch. Setting this to true or false
   # will enable or disable all the components within this chart by default.
   enabled: true
@@ -65,6 +69,9 @@ injector:
     repository: "hashicorp/vault-k8s"
     # -- image tag to use for k8s image
     tag: "1.7.6"
+    # -- Full image digest (for example sha256:<hex>); overrides tag.
+    digest: ""
+
     # -- image pull policy to use for k8s image. if tag is "latest", set to "Always"
     pullPolicy: IfNotPresent
 
@@ -78,6 +85,9 @@ injector:
     repository: "openbao/openbao"
     # -- image tag to use for agent image - defaults to chart appVersion
     tag: ""
+    # -- Full image digest (for example sha256:<hex>); overrides tag.
+    digest: ""
+
     # -- image pull policy to use for agent image. if tag is "latest", set to "Always"
     pullPolicy: IfNotPresent
 
@@ -390,6 +400,9 @@ server:
     repository: "openbao/openbao"
     # -- image tag to use for server image - defaults to chart appVersion
     tag: ""
+    # -- Full image digest (for example sha256:<hex>); overrides tag.
+    digest: ""
+
     # -- image pull policy to use for server image. if tag is "latest", set to "Always"
     pullPolicy: IfNotPresent
 
@@ -591,6 +604,8 @@ server:
   # -- extraInitContainers is a list of init containers. Specified as a YAML list.
   # This is useful if you need to run a script to provision TLS certificates or
   # write out configuration files in a dynamic way.
+  # Image strings pass through unchanged. An image map with repository and either tag or digest
+  # plus optional registry, uses global.imageRegistry like the chart images.
   extraInitContainers: []
     # # This example installs a plugin pulled from github into the /usr/local/libexec/vault/oauthapp folder,
     # # which is defined in the volumes value.
@@ -607,7 +622,9 @@ server:
     #     - name: plugins
     #       mountPath: /usr/local/libexec/vault
 
-  # extraContainers is a list of sidecar containers. Specified as a YAML list.
+  # -- extraContainers is a list of sidecar containers. Specified as a YAML list.
+  # Image strings pass through unchanged. Image maps use the same fields and registry
+  # override as server.extraInitContainers.
   extraContainers: null
 
   # -- shareProcessNamespace enables process namespace sharing between OpenBao and the extraContainers
@@ -1261,6 +1278,9 @@ csi:
     repository: "openbao/openbao-csi-provider"
     # -- image tag to use for csi image
     tag: "2.0.3"
+    # -- Full image digest (for example sha256:<hex>); overrides tag.
+    digest: ""
+
     # -- image pull policy to use for csi image. if tag is "latest", set to "Always"
     pullPolicy: IfNotPresent
 
@@ -1365,6 +1385,9 @@ csi:
       repository: "openbao/openbao"
       # -- image tag to use for agent image - defaults to chart appVersion
       tag: ""
+      # -- Full image digest (for example sha256:<hex>); overrides tag.
+      digest: ""
+
       # -- image pull policy to use for agent image. if tag is "latest", set to "Always"
       pullPolicy: IfNotPresent
 
@@ -1601,8 +1624,15 @@ snapshotAgent:
     annotations: {}
   # The image settings for the snapshot agent
   image:
+    # -- image registry to use for the snapshot agent. Empty preserves the registry in repository.
+    registry: ""
     repository: ghcr.io/openbao/openbao-snapshot-agent
     tag: 0.5.0
+    # -- Full image digest (for example sha256:<hex>); overrides tag.
+    digest: ""
+
+    # -- image pull policy to use for the snapshot agent
+    pullPolicy: IfNotPresent
 
   # -- List of extraVolumes made available to the snapshot cronjob container.
   extraVolumes: []
