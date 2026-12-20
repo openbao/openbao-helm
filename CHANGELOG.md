@@ -1,5 +1,6 @@
 ## Unreleased
 
+- feat(server): expose the optional PodDisruptionBudget unhealthyPodEvictionPolicy.
 - feat(server): support additional per-pod persistent volume claim templates.
 - feat(telemetry): expose ServiceMonitor target and metric relabeling lists.
 
