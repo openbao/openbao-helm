@@ -1218,6 +1218,83 @@
                     ]
                 }
             }
+        },
+        "snapshotAgent": {
+            "type": "object",
+            "properties": {
+                "jobs": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "schedule": {
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "concurrencyPolicy": {
+                                "type": "string",
+                                "enum": [
+                                    "Allow",
+                                    "Forbid",
+                                    "Replace"
+                                ]
+                            },
+                            "s3CredentialsSecret": {
+                                "type": "string"
+                            },
+                            "config": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "s3Host": {
+                                        "type": "string"
+                                    },
+                                    "s3Bucket": {
+                                        "type": "string"
+                                    },
+                                    "s3Uri": {
+                                        "type": "string"
+                                    },
+                                    "s3ExpireDays": {
+                                        "type": "string"
+                                    },
+                                    "s3cmdExtraFlag": {
+                                        "type": "string"
+                                    },
+                                    "baoAuthPath": {
+                                        "type": "string"
+                                    },
+                                    "baoRole": {
+                                        "type": "string"
+                                    },
+                                    "baoNamespace": {
+                                        "type": "string"
+                                    },
+                                    "baoAuthNamespace": {
+                                        "type": "string"
+                                    },
+                                    "baoSecretPath": {
+                                        "type": "string"
+                                    },
+                                    "tokenPath": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "extraEnvironmentVars": {
+                                "type": "object"
+                            },
+                            "extraSecretEnvironmentVars": {
+                                "type": "array"
+                            },
+                            "resources": {
+                                "type": "object"
+        }
+    }
+}
+                }
+            }
         }
     }
 }

@@ -1,0 +1,124 @@
+suite: OpenBao Snapshot Job Config Schema Test
+templates:
+- templates/snapshotagent-configmap.yaml
+tests:
+- it: rejects unsupported job config key s3Buckett
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.s3Buckett: wrong
+  asserts:
+  - failedTemplate:
+      errorPattern: additional properties 's3Buckett' not allowed
+- it: rejects unsupported job config key baoSecretpath
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoSecretpath: wrong
+  asserts:
+  - failedTemplate:
+      errorPattern: additional properties 'baoSecretpath' not allowed
+- it: rejects unsupported job config key baoAddr
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoAddr: wrong
+  asserts:
+  - failedTemplate:
+      errorPattern: additional properties 'baoAddr' not allowed
+- it: rejects a non-string job config value for s3Host
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.s3Host: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for s3Bucket
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.s3Bucket: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for s3Uri
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.s3Uri: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for s3ExpireDays
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.s3ExpireDays: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for s3cmdExtraFlag
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.s3cmdExtraFlag: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for baoAuthPath
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoAuthPath: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for baoRole
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoRole: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for baoNamespace
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoNamespace: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for baoAuthNamespace
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoAuthNamespace: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for baoSecretPath
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoSecretPath: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects a non-string job config value for tokenPath
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.tokenPath: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: accepts all documented job config keys
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config:
+      s3Host: s3.example
+      s3Bucket: snapshots
+      s3Uri: s3://snapshots/a/
+      s3ExpireDays: ''
+      s3cmdExtraFlag: ''
+      baoAuthPath: kubernetes
+      baoRole: snapshot
+      baoNamespace: ''
+      baoAuthNamespace: ''
+      baoSecretPath: backup/a
+      tokenPath: ''
+  asserts:
+  - equal:
+      path: data.S3_URI
+      value: s3://snapshots/a/
+  - equal:
+      path: data.S3_EXPIRE_DAYS
+      value: ''
