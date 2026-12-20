@@ -1,5 +1,6 @@
 ## Unreleased
 
+- feat(server): support additional per-pod persistent volume claim templates.
 - feat(telemetry): expose ServiceMonitor target and metric relabeling lists.
 
 ## 0.30.9
