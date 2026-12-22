@@ -1,0 +1,97 @@
+suite: OpenBao Snapshot Job Fields Schema Test
+templates:
+- templates/snapshotagent-cronjob.yaml
+tests:
+- it: rejects secret entry missing key
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a:
+      extraSecretEnvironmentVars:
+      - envName: AWS_ACCESS_KEY_ID
+        secretName: demo
+  asserts:
+  - failedTemplate:
+      errorPattern: missing property 'secretKey'
+- it: rejects non-object secret entry
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a:
+      extraSecretEnvironmentVars:
+      - demo
+  asserts:
+  - failedTemplate:
+      errorPattern: got string, want object
+- it: rejects object environment value
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a:
+      extraEnvironmentVars:
+        BAO_CACERT:
+          path: /tls/ca.crt
+  asserts:
+  - failedTemplate:
+      errorPattern: got object
+- it: rejects null environment value
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a:
+      extraEnvironmentVars:
+        BAO_CACERT: null
+  asserts:
+  - failedTemplate:
+      errorPattern: got null
+- it: rejects non-object limits
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a:
+      resources:
+        limits: 128Mi
+  asserts:
+  - failedTemplate:
+      errorPattern: got string, want object
+- it: rejects object resource quantity
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a:
+      resources:
+        requests:
+          cpu:
+            value: 100m
+  asserts:
+  - failedTemplate:
+      errorPattern: got object
+- it: preserves scalar environment values and resource quantities
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a:
+      extraEnvironmentVars:
+        COUNT: 3
+        DEBUG: false
+      resources:
+        requests:
+          cpu: 1
+          memory: 64Mi
+  asserts:
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].env[?(@.name == "COUNT")].value
+      value: '3'
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].env[?(@.name == "DEBUG")].value
+      value: 'false'
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.memory
+      value: 64Mi
+- it: preserves numeric-looking secret references as strings
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.extraSecretEnvironmentVars:
+    - envName: TOKEN
+      secretName: '123'
+      secretKey: 'true'
+  asserts:
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].env[?(@.name == "TOKEN")].valueFrom.secretKeyRef.name
+      value: '123'
+  - equal:
+      path: spec.jobTemplate.spec.template.spec.containers[0].env[?(@.name == "TOKEN")].valueFrom.secretKeyRef.key
+      value: 'true'

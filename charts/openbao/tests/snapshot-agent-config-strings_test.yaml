@@ -1,0 +1,36 @@
+suite: OpenBao Snapshot Config String Test
+templates:
+- templates/snapshotagent-configmap.yaml
+tests:
+- it: preserves baoRole as a configmap string
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoRole: '123'
+  asserts:
+  - equal:
+      path: data.BAO_ROLE
+      value: '123'
+- it: preserves baoNamespace as a configmap string
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoNamespace: 'true'
+  asserts:
+  - equal:
+      path: data.BAO_NAMESPACE
+      value: 'true'
+- it: preserves baoSecretPath as a configmap string
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.baoSecretPath: 'path: value'
+  asserts:
+  - equal:
+      path: data.BAO_SECRET_PATH
+      value: 'path: value'
+- it: preserves S3 flags containing YAML punctuation
+  set:
+    snapshotAgent.enabled: true
+    snapshotAgent.jobs.a.config.s3cmdExtraFlag: '--header=x: value'
+  asserts:
+  - equal:
+      path: data.S3CMD_EXTRA_FLAG
+      value: '--header=x: value'

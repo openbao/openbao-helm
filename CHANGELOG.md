@@ -1,5 +1,6 @@
 ## Unreleased
 
+- feat(snapshot): support named snapshot jobs with separate schedules, credentials and disjoint S3 paths. Enabling named jobs replaces the existing unnamed CronJob.
 - feat(server): support additional per-pod persistent volume claim templates.
 - feat(telemetry): expose ServiceMonitor target and metric relabeling lists.
 
