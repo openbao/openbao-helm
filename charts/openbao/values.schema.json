@@ -1283,16 +1283,66 @@
                                 }
                             },
                             "extraEnvironmentVars": {
-                                "type": "object"
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": [
+                                        "string",
+                                        "number",
+                                        "boolean"
+                                    ]
+                                }
                             },
                             "extraSecretEnvironmentVars": {
-                                "type": "array"
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "envName",
+                                        "secretName",
+                                        "secretKey"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "envName": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "secretName": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "secretKey": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        }
+                                    }
+                                }
                             },
                             "resources": {
-                                "type": "object"
-        }
-    }
-}
+                                "type": "object",
+                                "properties": {
+                                    "requests": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": [
+                                                "string",
+                                                "number"
+                                            ]
+                                        }
+                                    },
+                                    "limits": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": [
+                                                "string",
+                                                "number"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

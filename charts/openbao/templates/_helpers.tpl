@@ -1130,11 +1130,11 @@ Inject extra environment populated by secrets, if populated
 {{- define "openbao.extraSecretEnvironmentVars" -}}
 {{- if .extraSecretEnvironmentVars -}}
 {{- range .extraSecretEnvironmentVars }}
-- name: {{ .envName }}
+- name: {{ .envName | quote }}
   valueFrom:
    secretKeyRef:
-     name: {{ .secretName }}
-     key: {{ .secretKey }}
+     name: {{ .secretName | quote }}
+     key: {{ .secretKey | quote }}
 {{- end -}}
 {{- end -}}
 {{- end -}}
@@ -1395,9 +1395,7 @@ affinity for the snapshotAgent cronjob pod
 {{- end -}}
 
 {{/*
-Resolve named snapshot jobs without mutating defaults or neighbouring jobs.
-Config is a flat environment-variable map; supplied keys replace inherited keys.
-Other supported job fields replace their inherited value, including empty maps/lists.
+Copy defaults per job so overrides do not affect sibling jobs.
 */}}
 {{- define "openbao.snapshotAgent.jobs" -}}
 {{- $defaults := omit .Values.snapshotAgent "jobs" -}}

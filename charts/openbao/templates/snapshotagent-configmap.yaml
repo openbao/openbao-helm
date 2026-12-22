@@ -16,27 +16,27 @@ metadata:
     app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/managed-by: {{ .Release.Service }}
 data:
-  S3_HOST: {{ .Values.snapshotAgent.config.s3Host }}
-  S3_BUCKET: {{ .Values.snapshotAgent.config.s3Bucket }}
+  S3_HOST: {{ .Values.snapshotAgent.config.s3Host | quote }}
+  S3_BUCKET: {{ .Values.snapshotAgent.config.s3Bucket | quote }}
   {{- if .Values.snapshotAgent.config.s3cmdExtraFlag }}
-  S3CMD_EXTRA_FLAG: {{ .Values.snapshotAgent.config.s3cmdExtraFlag }}
+  S3CMD_EXTRA_FLAG: {{ .Values.snapshotAgent.config.s3cmdExtraFlag | quote }}
   {{- end }}
-  S3_URI: {{ .Values.snapshotAgent.config.s3Uri }}
+  S3_URI: {{ .Values.snapshotAgent.config.s3Uri | quote }}
   S3_EXPIRE_DAYS: {{ .Values.snapshotAgent.config.s3ExpireDays | quote }}
-  BAO_AUTH_PATH: {{ .Values.snapshotAgent.config.baoAuthPath }}
+  BAO_AUTH_PATH: {{ .Values.snapshotAgent.config.baoAuthPath | quote }}
   {{- if .Values.snapshotAgent.config.baoNamespace }}
-  BAO_NAMESPACE: {{ .Values.snapshotAgent.config.baoNamespace }}
+  BAO_NAMESPACE: {{ .Values.snapshotAgent.config.baoNamespace | quote }}
   {{- end }}
   {{- if .Values.snapshotAgent.config.baoAuthNamespace }}
-  BAO_AUTH_NAMESPACE: {{ .Values.snapshotAgent.config.baoAuthNamespace }}
+  BAO_AUTH_NAMESPACE: {{ .Values.snapshotAgent.config.baoAuthNamespace | quote }}
   {{- end }}
   {{- if .Values.snapshotAgent.config.baoSecretPath }}
-  BAO_SECRET_PATH: {{ .Values.snapshotAgent.config.baoSecretPath }}
+  BAO_SECRET_PATH: {{ .Values.snapshotAgent.config.baoSecretPath | quote }}
   {{- end }}
   {{- if .Values.snapshotAgent.config.tokenPath }}
-  TOKEN_PATH: {{ .Values.snapshotAgent.config.tokenPath }}
+  TOKEN_PATH: {{ .Values.snapshotAgent.config.tokenPath | quote }}
   {{- end }}
-  BAO_ROLE: {{ .Values.snapshotAgent.config.baoRole }}
+  BAO_ROLE: {{ .Values.snapshotAgent.config.baoRole | quote }}
   {{- if include "openbao.global.externalAddr" . }}
   BAO_ADDR: "{{ include "openbao.global.externalAddr" . }}"
   {{- else if and (eq .mode "ha") (eq (.Values.server.service.active.enabled | toString) "true")}}
