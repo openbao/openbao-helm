@@ -1,0 +1,102 @@
+suite: OpenBao Extra Container Image Schema Test
+templates:
+- templates/server-statefulset.yaml
+tests:
+- it: rejects missing repository in extraContainers
+  set:
+    server.extraContainers:
+    - name: extra
+      image:
+        tag: '1.37'
+  asserts:
+  - failedTemplate:
+      errorPattern: missing property 'repository'
+- it: rejects empty repository in extraContainers
+  set:
+    server.extraContainers:
+    - name: extra
+      image:
+        repository: ''
+        tag: '1.37'
+  asserts:
+  - failedTemplate:
+      errorPattern: "minLength: got 0, want 1"
+- it: rejects numeric repository in extraContainers
+  set:
+    server.extraContainers:
+    - name: extra
+      image:
+        repository: 123
+        tag: '1.37'
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects numeric tag in extraContainers
+  set:
+    server.extraContainers:
+    - name: extra
+      image:
+        repository: busybox
+        tag: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects numeric digest in extraContainers
+  set:
+    server.extraContainers:
+    - name: extra
+      image:
+        repository: busybox
+        digest: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects missing repository in extraInitContainers
+  set:
+    server.extraInitContainers:
+    - name: extra
+      image:
+        tag: '1.37'
+  asserts:
+  - failedTemplate:
+      errorPattern: missing property 'repository'
+- it: rejects empty repository in extraInitContainers
+  set:
+    server.extraInitContainers:
+    - name: extra
+      image:
+        repository: ''
+        tag: '1.37'
+  asserts:
+  - failedTemplate:
+      errorPattern: "minLength: got 0, want 1"
+- it: rejects numeric repository in extraInitContainers
+  set:
+    server.extraInitContainers:
+    - name: extra
+      image:
+        repository: 123
+        tag: '1.37'
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects numeric tag in extraInitContainers
+  set:
+    server.extraInitContainers:
+    - name: extra
+      image:
+        repository: busybox
+        tag: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string
+- it: rejects numeric digest in extraInitContainers
+  set:
+    server.extraInitContainers:
+    - name: extra
+      image:
+        repository: busybox
+        digest: 123
+  asserts:
+  - failedTemplate:
+      errorPattern: got number, want string

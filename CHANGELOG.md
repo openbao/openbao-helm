@@ -1,5 +1,6 @@
 ## Unreleased
 
+- feat(images): add a global registry override and snapshot-agent registry option, preserving existing references when unset. Extra init and sidecar containers opt in with a map-valued image. Optional image digest pinning overrides the tag.
 - feat(server): support additional per-pod persistent volume claim templates.
 - feat(telemetry): expose ServiceMonitor target and metric relabeling lists.
 
