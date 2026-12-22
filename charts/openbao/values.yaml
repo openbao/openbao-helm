@@ -71,7 +71,6 @@ injector:
     tag: "1.7.6"
     # -- Full image digest (for example sha256:<hex>); overrides tag.
     digest: ""
-
     # -- image pull policy to use for k8s image. if tag is "latest", set to "Always"
     pullPolicy: IfNotPresent
 
@@ -87,7 +86,6 @@ injector:
     tag: ""
     # -- Full image digest (for example sha256:<hex>); overrides tag.
     digest: ""
-
     # -- image pull policy to use for agent image. if tag is "latest", set to "Always"
     pullPolicy: IfNotPresent
 
@@ -402,7 +400,6 @@ server:
     tag: ""
     # -- Full image digest (for example sha256:<hex>); overrides tag.
     digest: ""
-
     # -- image pull policy to use for server image. if tag is "latest", set to "Always"
     pullPolicy: IfNotPresent
 
@@ -1280,7 +1277,6 @@ csi:
     tag: "2.0.3"
     # -- Full image digest (for example sha256:<hex>); overrides tag.
     digest: ""
-
     # -- image pull policy to use for csi image. if tag is "latest", set to "Always"
     pullPolicy: IfNotPresent
 
@@ -1387,7 +1383,6 @@ csi:
       tag: ""
       # -- Full image digest (for example sha256:<hex>); overrides tag.
       digest: ""
-
       # -- image pull policy to use for agent image. if tag is "latest", set to "Always"
       pullPolicy: IfNotPresent
 
@@ -1630,7 +1625,6 @@ snapshotAgent:
     tag: 0.5.0
     # -- Full image digest (for example sha256:<hex>); overrides tag.
     digest: ""
-
     # -- image pull policy to use for the snapshot agent
     pullPolicy: IfNotPresent
 

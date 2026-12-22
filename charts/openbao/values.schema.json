@@ -676,7 +676,15 @@
                     "type": [
                         "null",
                         "array"
-                    ]
+                    ],
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "image": {
+                                "$ref": "#/definitions/extraContainerImage"
+                            }
+                        }
+                    }
                 },
                 "extraEnvironmentVars": {
                     "type": "object"
@@ -685,7 +693,15 @@
                     "type": [
                         "null",
                         "array"
-                    ]
+                    ],
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "image": {
+                                "$ref": "#/definitions/extraContainerImage"
+                            }
+                        }
+                    }
                 },
                 "extraLabels": {
                     "type": "object"
@@ -1257,10 +1273,41 @@
                         },
                         "digest": {
                             "type": "string"
-        }
-    }
-}
+                        }
+                    }
+                }
             }
+        }
+    },
+    "definitions": {
+        "extraContainerImage": {
+            "oneOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "repository"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "repository": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "registry": {
+                            "type": "string"
+                        },
+                        "tag": {
+                            "type": "string"
+                        },
+                        "digest": {
+                            "type": "string"
+                        }
+                    }
+                }
+            ]
         }
     }
 }

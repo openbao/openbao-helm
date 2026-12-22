@@ -1423,9 +1423,6 @@ Snapshot repositories may embed a registry host; it is kept unless a registry ov
 {{- end -}}
 {{- end -}}
 
-{{/*
-Map-valued images resolve like chart images so global.imageRegistry applies; strings pass through.
-*/}}
 {{- define "openbao.extraContainers" -}}
 {{- $containers := list -}}
 {{- range .containers -}}
