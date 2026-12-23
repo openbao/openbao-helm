@@ -312,3 +312,16 @@ load _helpers
 
   [ "$image" = 'mirror.example.com/openbao/openbao:custom' ]
 }
+
+@test "server/server-test-Pod: missing test values default to server image" {
+  cd "$(chart_dir)"
+  local image
+  image=$(helm template --show-only templates/tests/server-test.yaml \
+      --set-json 'server.test=null' \
+      --set-string 'server.image.registry=example.com' \
+      --set-string 'server.image.repository=example/server' \
+      --set-string 'server.image.tag=custom' . |
+      yq -r '.spec.containers[0].image')
+
+  [ "$image" = 'example.com/example/server:custom' ]
+}

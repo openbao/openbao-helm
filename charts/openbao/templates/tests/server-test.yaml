@@ -18,8 +18,9 @@ spec:
   {{- template "serverTest.statefulSet.securityContext.pod" .}}
   containers:
     - name: {{ .Release.Name }}-server-test
-      {{- if .Values.server.test.image }}
-      image: {{ tpl .Values.server.test.image . | quote }}
+      {{- $testImage := (.Values.server.test | default dict).image }}
+      {{- if $testImage }}
+      image: {{ tpl $testImage . | quote }}
       {{- else if .Values.server.distroless }}
       image: {{ .Values.server.image.registry | default "docker.io" }}/openbao/openbao:{{ .Values.server.image.tag | default (trimPrefix "v" .Chart.AppVersion) }}
       {{- else }}
