@@ -1173,7 +1173,7 @@ load _helpers
   local actual=$(helm template \
       --show-only templates/server-statefulset.yaml \
       . | tee /dev/stderr |
-      yq -r '.spec.template.spec.containers[0].readinessProbe.exec.command[2]' | tee /dev/stderr)
+      yq -r '.spec.template.spec.containers[0].readinessProbe.exec.command | join(" ")' | tee /dev/stderr)
   [ "${actual}" = "bao status -tls-skip-verify" ]
 }
 

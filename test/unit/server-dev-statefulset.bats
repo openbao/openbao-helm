@@ -460,3 +460,13 @@ load _helpers
        yq -r '.spec.template.spec.containers[0].args[0]' | tee /dev/stderr)
   [[ "${actual}" = *"foobar"* ]]
 }
+
+@test "server/dev-StatefulSet: startup execs the entrypoint" {
+  cd "$(chart_dir)"
+  local args
+  args=$(helm template \
+      --show-only templates/server-statefulset.yaml \
+      --set 'server.dev.enabled=true' \
+      . | yq -r '.spec.template.spec.containers[0].args[0]')
+  [[ "${args}" == *'exec /usr/local/bin/docker-entrypoint.sh bao server'* ]]
+}
