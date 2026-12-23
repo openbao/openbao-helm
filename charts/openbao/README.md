@@ -1,6 +1,6 @@
 # openbao
 
-![Version: 0.30.8](https://img.shields.io/badge/Version-0.30.8-informational?style=flat-square) ![AppVersion: v2.7.3](https://img.shields.io/badge/AppVersion-v2.7.3-informational?style=flat-square)
+![Version: 0.30.9](https://img.shields.io/badge/Version-0.30.9-informational?style=flat-square) ![AppVersion: v2.7.4](https://img.shields.io/badge/AppVersion-v2.7.4-informational?style=flat-square)
 
 Official OpenBao Chart
 
@@ -183,6 +183,7 @@ Kubernetes: `>= 1.30.0-0`
 | server.extraLabels | object | `{}` |  |
 | server.extraPorts | list | `[]` | extraPorts is a list of extra ports. Specified as a YAML list. This is useful if you need to add additional ports to the statefulset in dynamic way. |
 | server.extraSecretEnvironmentVars | list | `[]` |  |
+| server.extraVolumeClaimTemplates | list | `[]` | Additional per-pod persistent volume claims, mounted via server.volumeMounts. Entries contain metadata.name and spec. Names must be unique; data, audit, config and home are reserved. Names must not collide with server.volumes or generated userconfig-* volumes from server.extraVolumes. Claims are not created in dev or external mode. Do not mount them in those modes. StatefulSet claim templates are immutable: changing this list on an existing release requires recreating the StatefulSet (for example, orphaning its pods before upgrading). The StatefulSet retention policy also applies to these claims. The Helm test pod skips their mounts. |
 | server.extraVolumes | list | `[]` |  |
 | server.gateway.httpRoute.activeService | bool | `true` |  |
 | server.gateway.httpRoute.annotations | object | `{}` |  |
@@ -325,7 +326,9 @@ Kubernetes: `>= 1.30.0-0`
 | serverTelemetry.serviceMonitor.bearerTokenFile | string | `nil` | bearerTokenFile defines the file to read bearer token for scraping the target. Deprecated: Use 'serverTelemetry.serviceMonitor.authorization' |
 | serverTelemetry.serviceMonitor.enabled | bool | `false` |  |
 | serverTelemetry.serviceMonitor.interval | string | `"30s"` |  |
+| serverTelemetry.serviceMonitor.metricRelabelings | list | `[]` | Relabel samples before ingestion. |
 | serverTelemetry.serviceMonitor.port | string | `""` | Port which Prometheus uses when scraping metrics. If empty will use `openbao.scheme` helper for its value |
+| serverTelemetry.serviceMonitor.relabelings | list | `[]` | Relabel target labels before scraping. |
 | serverTelemetry.serviceMonitor.scheme | string | `""` | scheme to use when Prometheus scrapes metrics. If empty will use `openbao.scheme` helper for its value |
 | serverTelemetry.serviceMonitor.scrapeClass | string | `""` |  |
 | serverTelemetry.serviceMonitor.scrapeTimeout | string | `"10s"` |  |
