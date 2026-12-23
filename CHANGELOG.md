@@ -1,7 +1,7 @@
 ## Unreleased
 
 - chore: bump openbao-snapshot-agent to v0.5.0
-- fix: Run OpenBao as PID 1, use a shell-free readiness probe, and expand pod names in API addresses.
+- fix: Use exec for the OpenBao entrypoint to enable SIGTERM forwarding, use a shell-free readiness probe, and expand pod names in API addresses.
 
 ## 0.30.8
 
