@@ -2,12 +2,12 @@
 
 - feat(server): support additional per-pod persistent volume claim templates.
 - feat(telemetry): expose ServiceMonitor target and metric relabeling lists.
+- fix: Use exec for the OpenBao entrypoint to enable SIGTERM forwarding, use a shell-free readiness probe, and expand pod names in API addresses.
 
 ## 0.30.9
 
 - chore: bump OpenBao to v2.7.4
 - chore: bump openbao-snapshot-agent to v0.5.0
-- fix: Use exec for the OpenBao entrypoint to enable SIGTERM forwarding, use a shell-free readiness probe, and expand pod names in API addresses.
 
 ## 0.30.8
 
