@@ -7,6 +7,7 @@
 
 - chore: bump OpenBao to v2.7.4
 - chore: bump openbao-snapshot-agent to v0.5.0
+- feat(server): limit discovery role to only modify it's own labels
 
 ## 0.30.8
 
